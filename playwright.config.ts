@@ -6,22 +6,26 @@
 import { defineConfig, devices } from '@playwright/test';
 import 'dotenv/config'; // lê o .env e coloca os valores em process.env
 
-// Modo evidência: EVIDENCIA=1 no .env grava vídeo, print e trace de TODOS os testes
-// (para anexar no Jira). Com 0 ou ausente, só guarda quando o teste falha.
-const EVIDENCIA = process.env.EVIDENCIA === '1';
+// Modo evidência (padrão): grava vídeo, print e trace de TODOS os testes, passando ou falhando,
+// como pede a entrega. EVIDENCIA=0 no .env deixa a execução mais leve: só guarda quando o teste falha.
+const EVIDENCIA = process.env.EVIDENCIA !== '0';
 
 export default defineConfig({
   testDir: './tests', // onde o Playwright procura os testes
   timeout: 60_000, // cada teste pode levar até 60 s (a API no Render "acorda" devagar)
   expect: { timeout: 10_000 }, // cada verificação espera até 10 s a condição ficar verdadeira
   workers: 1, // 1 teste por vez: na banca fica fácil narrar
-  reporter: [['list'], ['html', { open: 'never' }]], // lista no terminal + relatório HTML
+  reporter: [
+    ['list'], // saída no terminal
+    ['html', { outputFolder: 'playwright-report', open: 'never' }], // relatório web interativo
+    ['json', { outputFile: 'test-results/results.json' }], // relatório estruturado em JSON
+  ],
 
-  // ===== BLOCO B: o que guardar quando algo falha =====
+  // ===== BLOCO B: as evidências de cada teste (OK ou falho) =====
   use: {
-    trace: EVIDENCIA ? 'on' : 'retain-on-failure', // "filme" passo a passo
-    screenshot: EVIDENCIA ? 'on' : 'only-on-failure', // print da tela no fim do teste
-    video: EVIDENCIA ? 'on' : 'retain-on-failure', // vídeo do teste inteiro
+    trace: EVIDENCIA ? 'on' : 'retain-on-failure', // trace.zip: DOM, rede, console e linha do tempo
+    screenshot: EVIDENCIA ? 'on' : 'only-on-failure', // test-finished-1.png: print no fim do teste
+    video: EVIDENCIA ? 'on' : 'retain-on-failure', // video.webm: o teste inteiro
     launchOptions: { slowMo: Number(process.env.SLOWMO ?? 0) }, // velocidade do robô
   },
 
