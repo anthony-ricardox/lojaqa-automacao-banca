@@ -156,3 +156,6 @@ vite.config.ts.timestamp-*
 
 # Token do login (gerado pelo tests/setup/auth.setup.ts) — NUNCA vai para o Git
 /.auth/
+
+# Pacote .zip da entrega no Moodle (gerado a partir das pastas acima)
+/Equipe_*_Relatorios.zip

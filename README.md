@@ -50,7 +50,7 @@ lojaqa-automacao-banca/
 │   ├── data/                     Massa de dados
 │   └── tests/                    CT-EXT-02.1 a 02.8
 ├── docs/evidencias/              Prints e saídas de console das execuções
-└── presentation/                 Slides da banca em PDF
+└── presentation/                 Slides da banca (HTML e PDF) e relatório final do projeto (HTML e PDF)
 ```
 
 **A frase da arquitetura:** o *spec* diz **o que** testar, o *Page Object* diz **como** mexer na tela, a *fixture* prepara o terreno e o *config* amarra tudo. Cada camada tem uma responsabilidade só.
@@ -111,8 +111,23 @@ Depois de copiar, abra o `.env` e troque `coloque-a-senha-aqui` pela senha do cl
 | `CLIENTE_EMAIL` / `CLIENTE_SENHA` | Conta pública de cliente da tela de login da Loja QA |
 | `RICK_MORTY_URL` | API pública do desafio (opcional) |
 | `SLOWMO` | Atraso entre as ações do robô, em ms (400 na banca) |
-| `EVIDENCIA` | `1` grava vídeo, print e trace de todos os testes |
+| `EVIDENCIA` | `1` (padrão) grava vídeo, print e trace de todos os testes, OK ou falho; `0` só guarda quando o teste falha |
 | `VITRINE` | `1` (padrão) mostra as respostas da Rick and Morty API numa tela; `0` roda só API, sem navegador |
+
+### Relatórios e evidências da execução completa
+
+```bash
+rm -rf playwright-report test-results   # PowerShell: Remove-Item -Recurse -Force playwright-report, test-results
+npx playwright test                     # roda os 19 testes e gera tudo abaixo
+```
+
+| Saída | O que tem |
+| --- | --- |
+| `playwright-report/` | Relatório HTML interativo (`npm run report` abre) |
+| `test-results/results.json` | Relatório estruturado em JSON |
+| `test-results/<teste>/` | Uma pasta por teste: `trace.zip` em todos; `video.webm` e `test-finished-1.png` nos testes que abrem navegador |
+
+As duas pastas ficam fora do Git (`.gitignore`). Os testes de API não abrem navegador, então não têm vídeo: a evidência deles é o `trace.zip`, com cada requisição e resposta.
 
 ---
 
